@@ -11,7 +11,8 @@ export default function BirthDataForm() {
   const { lang } = state
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({ name: '', date: '', time: '', city: '' })
+  const [form, setForm] = useState({ name: '', date: '', city: '' })
+  const [time, setTime] = useState({ h: '', m: '', ap: 'AM' })
   const [cityResults, setCityResults] = useState([])
   const [selectedCity, setSelectedCity] = useState(null)
   const [searching, setSearching] = useState(false)
@@ -46,10 +47,24 @@ export default function BirthDataForm() {
     setCityResults([])
   }
 
+  function handleTime(e) {
+    const { name, value } = e.target
+    setTime(tm => ({ ...tm, [name]: name === 'ap' ? value : value.replace(/\D/g, '').slice(0, 2) }))
+  }
+
+  // 12-hour input → 24-hour "HH:mm", or null if invalid
+  function to24h({ h, m, ap }) {
+    const hh = parseInt(h, 10), mm = m === '' ? 0 : parseInt(m, 10)
+    if (!(hh >= 1 && hh <= 12) || !(mm >= 0 && mm <= 59)) return null
+    const h24 = (hh % 12) + (ap === 'PM' ? 12 : 0)
+    return `${String(h24).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     if (!selectedCity) { setError('Please select a city from the list'); return }
-    if (!form.time)    { setError(t(lang, 'form.timeNote')); return }
+    const time24 = to24h(time)
+    if (!time24)       { setError(t(lang, 'form.timeInvalid')); return }
     setError('')
     setCalculating(true)
     try {
@@ -57,7 +72,7 @@ export default function BirthDataForm() {
       const birthData = {
         name: form.name || 'Unknown',
         date: form.date,
-        time: form.time,
+        time: time24,
         city: selectedCity.displayName,
         lat: selectedCity.lat,
         lon: selectedCity.lon,
@@ -101,7 +116,25 @@ export default function BirthDataForm() {
 
       <div className="field-group">
         <label><Clock size={14} /> {t(lang, 'form.time')}</label>
-        <input name="time" type="time" value={form.time} onChange={handleInput} required />
+        <div className="time-inputs">
+          <input name="h" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2}
+            placeholder={t(lang, 'form.hour')} aria-label={t(lang, 'form.hour')}
+            value={time.h} onChange={handleTime} required />
+          <span className="time-sep">:</span>
+          <input name="m" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2}
+            placeholder={t(lang, 'form.minute')} aria-label={t(lang, 'form.minute')}
+            value={time.m} onChange={handleTime}
+            onBlur={() => time.m.length === 1 && setTime(tm => ({ ...tm, m: tm.m.padStart(2, '0') }))} />
+          <div className="ampm-toggle" role="radiogroup">
+            {['AM', 'PM'].map(ap => (
+              <button key={ap} type="button" role="radio" aria-checked={time.ap === ap}
+                className={time.ap === ap ? 'active' : ''}
+                onClick={() => setTime(tm => ({ ...tm, ap }))}>
+                {t(lang, `form.${ap.toLowerCase()}`)}
+              </button>
+            ))}
+          </div>
+        </div>
         <span className="field-note">{t(lang, 'form.timeNote')}</span>
       </div>
 

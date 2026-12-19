@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom'
 import { ZataProvider, useZata } from './context/ZataContext'
 import { t } from './services/i18n'
 import Header from './components/Layout/Header'
@@ -23,7 +23,7 @@ function BottomNav() {
 
 function AppInner() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div className="app-shell">
         <Header />
         <main className="main-content">
@@ -32,6 +32,7 @@ function AppInner() {
             <Route path="/input"  element={<InputPage />} />
             <Route path="/chart"  element={<ChartPage />} />
             <Route path="/chat"   element={<ChatPage />} />
+            <Route path="*"       element={<Navigate to="/" replace />} />
           </Routes>
         </main>
         <BottomNav />

@@ -110,6 +110,15 @@ body {
 }
 .field-group input:focus { outline: none; border-color: var(--accent); }
 .field-note { font-size: 11px; color: var(--text-muted); }
+.time-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.field-group .time-inputs input { width: 56px; flex: 0 0 56px; padding: 11px 6px; text-align: center; font-size: 18px; }
+.time-sep { font-size: 20px; color: var(--text-muted); }
+.ampm-toggle { display: flex; margin-left: auto; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.ampm-toggle button {
+  background: var(--bg3); color: var(--text-muted); border: none; padding: 11px 9px;
+  font-family: inherit; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.ampm-toggle button.active { background: var(--accent); color: #000; font-weight: 700; }
 .city-input-wrap { position: relative; }
 .city-input-wrap input { padding-right: 36px; }
 .city-input-wrap svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }

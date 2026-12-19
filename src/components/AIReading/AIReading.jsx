@@ -1,7 +1,9 @@
-﻿import { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useZata } from '../../context/ZataContext'
 import { t } from '../../services/i18n'
-import { generateGeneralReading, generateWesternReading } from '../../services/azureAI'
+import { generateGeneralReading, generateWesternReading } from '../../services/ai'
+import { useGeminiKey } from '../../services/gemini'
+import GeminiKeyBox from '../GeminiKeyBox/GeminiKeyBox'
 import { Printer, Loader } from 'lucide-react'
 
 export default function AIReading({ chartMode }) {
@@ -11,22 +13,24 @@ export default function AIReading({ chartMode }) {
   const isWestern  = chartMode === 'western'
   const reading    = isWestern ? westernReading  : aiReading
   const loading    = isWestern ? westernLoading  : aiLoading
+  const { key }    = useGeminiKey()
+  const needsRun   = r => !r || r.startsWith('\u26a0')
 
   useEffect(() => {
-    if (!chartData || !birthData) return
-    if (!isWestern && !aiReading && !aiLoading) {
+    if (!chartData || !birthData || !key) return
+    if (!isWestern && needsRun(aiReading) && !aiLoading) {
       dispatch({ type: 'SET_AI_LOADING', payload: true })
       generateGeneralReading(chartData, birthData, lang)
         .then(text => dispatch({ type: 'SET_AI_READING', payload: text }))
         .catch(err  => dispatch({ type: 'SET_AI_READING', payload: `\u26a0\ufe0f ${err.message}` }))
     }
-    if (isWestern && westernChart && !westernReading && !westernLoading) {
+    if (isWestern && westernChart && needsRun(westernReading) && !westernLoading) {
       dispatch({ type: 'SET_WESTERN_LOADING', payload: true })
       generateWesternReading(westernChart, birthData, lang)
         .then(text => dispatch({ type: 'SET_WESTERN_READING', payload: text }))
         .catch(err  => dispatch({ type: 'SET_WESTERN_READING', payload: `\u26a0\ufe0f ${err.message}` }))
     }
-  }, [chartData, westernChart, birthData, chartMode])
+  }, [chartData, westernChart, birthData, chartMode, key])
 
   if (!chartData) return null
 
@@ -45,6 +49,8 @@ export default function AIReading({ chartMode }) {
         )}
       </div>
 
+      <GeminiKeyBox lang={lang} />
+
       {loading && (
         <div className="reading-loading">
           <Loader size={24} className="spin" />
@@ -52,7 +58,7 @@ export default function AIReading({ chartMode }) {
         </div>
       )}
 
-      {reading && !loading && (
+      {key && reading && !loading && (
         <div className="reading-body" style={{ whiteSpace: 'pre-wrap' }}>
           {reading}
         </div>

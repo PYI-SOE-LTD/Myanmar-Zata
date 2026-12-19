@@ -1,11 +1,7 @@
 /**
- * azureAI.js — Azure Foundry API wrapper
- * Set VITE_AZURE_FOUNDRY_ENDPOINT and VITE_AZURE_FOUNDRY_API_KEY in .env
+ * ai.js — Zata readings and chat via Google Gemini (user's own API key)
  */
-
-const ENDPOINT = import.meta.env.VITE_AZURE_FOUNDRY_ENDPOINT || ''
-const API_KEY  = import.meta.env.VITE_AZURE_FOUNDRY_API_KEY  || ''
-const MODEL    = import.meta.env.VITE_AZURE_FOUNDRY_MODEL    || 'gpt-4o'
+import { geminiGenerate } from './gemini'
 
 // ─── System Prompt (distilled from knowledge base) ───────────────────────────
 const SYSTEM_PROMPT = `You are an expert Myanmar Zata (ဇာတာ) astrology reader with deep knowledge of:
@@ -85,32 +81,11 @@ export function buildChartContext(chartData, birthData, lang) {
 }
 
 // ─── API Call ─────────────────────────────────────────────────────────────────
-async function callAzureFoundry(messages) {
-  if (!ENDPOINT || !API_KEY) {
-    throw new Error('Azure Foundry API key not configured. Please add VITE_AZURE_FOUNDRY_ENDPOINT and VITE_AZURE_FOUNDRY_API_KEY to your .env file.')
-  }
-
-  const res = await fetch(`${ENDPOINT}/openai/deployments/${MODEL}/chat/completions?api-version=2024-05-01-preview`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'api-key': API_KEY,
-    },
-    body: JSON.stringify({ messages, max_completion_tokens: 8000 }),
-  })
-
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(`Azure Foundry API error ${res.status}: ${err}`)
-  }
-
-  const data = await res.json()
-  const content = data.choices?.[0]?.message?.content
-  if (!content) {
-    console.error('Azure Foundry empty response:', JSON.stringify(data))
-    throw new Error('AI returned an empty response. Check browser console for details.')
-  }
-  return content
+function callAI(messages) {
+  const system = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n')
+  const rest   = messages.filter(m => m.role !== 'system')
+  while (rest.length && rest[0].role === 'assistant') rest.shift() // Gemini expects a user turn first
+  return geminiGenerate({ system, messages: rest, maxTokens: 16384 })
 }
 
 // ─── General Reading ──────────────────────────────────────────────────────────
@@ -127,7 +102,7 @@ export async function generateGeneralReading(chartData, birthData, lang) {
       content: `Please generate a comprehensive General Zata Reading for this chart:\n\n${JSON.stringify(chartCtx, null, 2)}\n\n${langInstruction}\n\nFollow the 6-section structure defined in your instructions.`,
     },
   ]
-  return callAzureFoundry(messages)
+  return callAI(messages)
 }
 
 // ─── Western Chart Context Builder ───────────────────────────────────────────
@@ -195,7 +170,7 @@ export async function generateWesternReading(westernChart, birthData, lang) {
       content: `Please generate a comprehensive Western Astrology reading for this chart:\n\n${JSON.stringify(ctx, null, 2)}\n\n${langInstruction}\n\nFollow the 6-section structure.`,
     },
   ]
-  return callAzureFoundry(messages)
+  return callAI(messages)
 }
 
 // ─── Chat Message ─────────────────────────────────────────────────────────────
@@ -212,5 +187,5 @@ export async function sendChatMessage(userMessage, chatHistory, chartData, birth
     ...chatHistory.slice(-10), // last 10 messages for context
     { role: 'user', content: userMessage },
   ]
-  return callAzureFoundry(messages)
+  return callAI(messages)
 }

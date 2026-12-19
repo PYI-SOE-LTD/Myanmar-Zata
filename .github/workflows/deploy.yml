@@ -34,10 +34,6 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Build
-        env:
-          VITE_AZURE_FOUNDRY_ENDPOINT: ${{ secrets.VITE_AZURE_FOUNDRY_ENDPOINT }}
-          VITE_AZURE_FOUNDRY_API_KEY: ${{ secrets.VITE_AZURE_FOUNDRY_API_KEY }}
-          VITE_AZURE_FOUNDRY_MODEL: ${{ secrets.VITE_AZURE_FOUNDRY_MODEL }}
         run: npm run build
 
       - name: Upload artifact

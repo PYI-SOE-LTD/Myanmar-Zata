@@ -14,7 +14,7 @@
 | 🗺️ **Birth Data Input** | Date, time, location with auto-geocoding |
 | 🪐 **Zata Chart** | South Indian style 12-Bhava chart with 9 planets |
 | ⏳ **Dasha Timeline** | Vimshottari Dasha planetary period visualization |
-| 🤖 **AI Reading** | Azure AI-powered bilingual horoscope interpretation |
+| 🤖 **AI Reading** | Google Gemini-powered bilingual horoscope interpretation (your own API key) |
 | 💬 **Chat Interface** | Ask questions about your chart interactively |
 | 📊 **Yoga Highlights** | Key planetary combinations and their effects |
 | 🌐 **Bilingual UI** | Full Myanmar (Unicode) + English interface |
@@ -43,7 +43,7 @@
 - **React 19** + **Vite 8**
 - **React Router v7** — client-side navigation
 - **Luxon** — date/time & timezone handling (UTC+6:30)
-- **Azure AI Foundry** — GPT-powered astrological readings
+- **Google Gemini API** — AI astrological readings & chat (bring your own key)
 - **Lucide React** — icons
 - **PWA** — offline-capable via service worker
 
@@ -59,20 +59,13 @@ cd Myanmar-Zata
 # Install dependencies
 npm install --legacy-peer-deps
 
-# Copy env template and fill in your Azure AI keys
-cp .env.example .env
-
 # Start dev server
 npm run dev
 ```
 
-### Environment Variables
+### Gemini API Key
 
-```env
-VITE_AZURE_FOUNDRY_ENDPOINT=https://your-resource.openai.azure.com
-VITE_AZURE_FOUNDRY_API_KEY=your-api-key-here
-VITE_AZURE_FOUNDRY_MODEL=gpt-4o
-```
+No `.env` or build secrets are needed. Open **AI Reading** or **Chat** in the app, paste your free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey), and press Save. The key is stored only in your browser (localStorage) and sent directly to Google. The model is picked automatically from the models your key can use.
 
 ---
 
@@ -82,7 +75,7 @@ VITE_AZURE_FOUNDRY_MODEL=gpt-4o
 src/
 ├── pages/          # HomePage, InputPage, ChartPage, ChatPage
 ├── components/     # ZataChart, DashaTimeline, AIReading, BirthDataForm, ...
-├── services/       # zataCalculator.js, azureAI.js, geocoder.js, i18n.js
+├── services/       # zataCalculator.js, ai.js, gemini.js, geocoder.js, i18n.js
 └── context/        # ZataContext (global state)
 ```
 

@@ -203,6 +203,15 @@ body {
 .reading-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; color: var(--text-muted); }
 .reading-body { font-size: 14px; line-height: 1.8; color: var(--text); }
 
+/* ── Gemini API key ─────────────────────────────────────── */
+.gemini-key-box { display: flex; flex-direction: column; gap: 8px; background: var(--bg2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 14px; }
+.gemini-key-title { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 700; }
+.gemini-key-hint { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.gemini-key-box .btn-primary { padding: 10px 18px; }
+.gemini-key-link { font-size: 13px; color: var(--accent2); }
+.gemini-key-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 12px; font-family: inherit; text-decoration: underline; padding: 0; }
+
 /* ── Chat ────────────────────────────────────────────────── */
 .chat-page { height: calc(100dvh - 130px); display: flex; flex-direction: column; }
 .chat-wrap { display: flex; flex-direction: column; height: 100%; gap: 12px; }
@@ -242,7 +251,7 @@ body {
 /* ── Print ───────────────────────────────────────────────── */
 .print-header { display: none; }
 @media print {
-  .no-print, .bottom-nav, .app-header, .chart-actions { display: none !important; }
+  .no-print, .bottom-nav, .app-header, .chart-actions, .gemini-key-status, .gemini-key-box { display: none !important; }
   .print-header { display: block; text-align: center; margin-bottom: 16px; border-bottom: 1px solid #ccc; padding-bottom: 8px; }
   .app-shell, .main-content { max-width: 100%; background: white; color: black; padding: 0; }
   .zata-grid { border-color: black; }

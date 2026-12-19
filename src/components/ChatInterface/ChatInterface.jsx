@@ -1,12 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { useZata } from '../../context/ZataContext'
 import { t } from '../../services/i18n'
-import { sendChatMessage } from '../../services/azureAI'
+import { sendChatMessage } from '../../services/ai'
+import { useGeminiKey } from '../../services/gemini'
+import GeminiKeyBox from '../GeminiKeyBox/GeminiKeyBox'
 import { Send, Loader } from 'lucide-react'
 
 export default function ChatInterface() {
   const { state, dispatch } = useZata()
   const { lang, chartData, birthData, chatHistory } = state
+  const { key } = useGeminiKey()
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef(null)
@@ -16,7 +19,7 @@ export default function ChatInterface() {
 
   async function send(text) {
     const msg = text || input.trim()
-    if (!msg || sending) return
+    if (!msg || sending || !key) return
     setInput('')
     dispatch({ type: 'ADD_CHAT_MSG', payload: { role: 'user', content: msg } })
     setSending(true)
@@ -34,8 +37,10 @@ export default function ChatInterface() {
     <div className="chat-wrap">
       <h2 className="chat-title">{t(lang, 'chat.title')}</h2>
 
+      <GeminiKeyBox lang={lang} />
+
       {/* Suggestions */}
-      {chatHistory.length === 0 && (
+      {key && chatHistory.length === 0 && (
         <div className="suggestions">
           {suggestions.map((s, i) => (
             <button key={i} className="suggestion-chip" onClick={() => send(s)}>{s}</button>
@@ -63,9 +68,9 @@ export default function ChatInterface() {
         <input
           value={input} onChange={e => setInput(e.target.value)}
           placeholder={t(lang, 'chat.placeholder')}
-          disabled={sending}
+          disabled={sending || !key}
         />
-        <button type="submit" className="btn-send" disabled={sending || !input.trim()}>
+        <button type="submit" className="btn-send" disabled={sending || !key || !input.trim()}>
           <Send size={16} />
         </button>
       </form>

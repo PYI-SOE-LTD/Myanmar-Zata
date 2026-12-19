@@ -3,7 +3,7 @@
 > **Myanmar Traditional Horoscope Calculator** — Bilingual (မြန်မာ / English)  
 > Sidereal Vedic Jyotish adapted for Myanmar traditional astrology (ဇာတာ)
 
-🔗 **Live Demo:** [https://pyi-soe-ltd.github.io/Myanmar-Zata/](https://pyi-soe-ltd.github.io/Myanmar-Zata/)
+🔗 **Live Demo:** [https://zata.pyisoe.com/](https://zata.pyisoe.com/)
 
 ---
 
@@ -53,7 +53,7 @@
 
 ```bash
 # Clone the repo
-git clone https://github.com/PYI-SOE-LTD/Myanmar-Zata.git
+git clone https://github.com/Admin-PSS/Myanmar-Zata.git
 cd Myanmar-Zata
 
 # Install dependencies
